@@ -194,8 +194,10 @@ uie.add("panel", {
                 else
                     paddingL, paddingT, paddingR, paddingB = padding, padding, padding, padding
                 end
-                local scissorX, scissorY = love.graphics.transformPoint(x, y)
-                love.graphics.intersectScissor(scissorX - paddingL, scissorY - paddingT, w + paddingL + paddingR, h + paddingT + paddingB)
+                -- Scissor rects ignore the transform stack, so transform both corners.
+                local x1, y1 = love.graphics.transformPoint(x - paddingL, y - paddingT)
+                local x2, y2 = love.graphics.transformPoint(x + w + paddingR, y + h + paddingB)
+                love.graphics.intersectScissor(x1, y1, x2 - x1, y2 - y1)
             end
 
             local children = self.children
